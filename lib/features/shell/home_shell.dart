@@ -4,6 +4,7 @@ import '../activity/activity_screen.dart';
 import '../activity/quiz_runner_screen.dart';
 import '../explore/explore_screen.dart';
 import '../explore/market_detail_screen.dart';
+import '../progress/progress_manage_sheet.dart';
 import '../progress/progress_screen.dart';
 import '../record/field_note_detail_screen.dart';
 import '../record/record_screen.dart';
@@ -64,7 +65,11 @@ class _HomeShellState extends State<HomeShell> {
           );
         },
       ),
-      ProgressScreen(state: widget.state),
+      ProgressScreen(
+        state: widget.state,
+        onResetRequested: () =>
+            ProgressManageSheet.show(context, state: widget.state),
+      ),
     ];
 
     return Scaffold(
@@ -103,43 +108,6 @@ class _HomeShellState extends State<HomeShell> {
             label: 'Progress',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TabPlaceholder extends StatelessWidget {
-  const _TabPlaceholder({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 52, color: theme.colorScheme.primary),
-            const SizedBox(height: 12),
-            Text(title, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
