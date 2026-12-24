@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/state/bazario_state.dart';
+import '../../core/widgets/bazario_logo.dart';
 import '../../data/models/market_era.dart';
 import '../../data/models/market_place.dart';
 
@@ -62,11 +63,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.storefront_rounded,
-                      color: theme.colorScheme.primary,
-                      size: 28,
-                    ),
+                    const BazarioLogo(size: 38),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
