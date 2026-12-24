@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/state/bazario_state.dart';
 import '../activity/activity_screen.dart';
+import '../activity/quiz_runner_screen.dart';
 import '../explore/explore_screen.dart';
 import '../explore/market_detail_screen.dart';
 import '../record/field_note_detail_screen.dart';
@@ -48,7 +49,20 @@ class _HomeShellState extends State<HomeShell> {
           );
         },
       ),
-      ActivityScreen(state: widget.state),
+      ActivityScreen(
+        state: widget.state,
+        onStartQuiz: (title, era) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => QuizRunnerScreen(
+                title: title,
+                state: widget.state,
+                era: era,
+              ),
+            ),
+          );
+        },
+      ),
       _TabPlaceholder(
         icon: Icons.insights_rounded,
         title: 'Saved Progress',
