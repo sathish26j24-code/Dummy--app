@@ -4,6 +4,7 @@ import '../activity/activity_screen.dart';
 import '../activity/quiz_runner_screen.dart';
 import '../explore/explore_screen.dart';
 import '../explore/market_detail_screen.dart';
+import '../progress/progress_screen.dart';
 import '../record/field_note_detail_screen.dart';
 import '../record/record_screen.dart';
 
@@ -63,11 +64,7 @@ class _HomeShellState extends State<HomeShell> {
           );
         },
       ),
-      _TabPlaceholder(
-        icon: Icons.insights_rounded,
-        title: 'Saved Progress',
-        subtitle: '${widget.state.activityResults.length} completed activities',
-      ),
+      ProgressScreen(state: widget.state),
     ];
 
     return Scaffold(
