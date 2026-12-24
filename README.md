@@ -1,17 +1,22 @@
-# bazario
+# Bazario — Historic Market Life
 
-A new Flutter project.
+**Bazario** brings scattered historical market facts, primary examples, and structured learning material together in a simple, organized, offline-first Flutter mobile app.
 
-## Getting Started
+## Features
+- **Explore**: Browse historic markets across *Ancient*, *Silk Road*, *Medieval*, and *Early Modern* eras with search, era filter chips, bookmarks, and structured learning sections (*Overview*, *Goods & Currency*, *Daily Market Life*, *Key Facts*, *Primary Examples*).
+- **Record (Field Journal)**: Log, edit, filter, and delete your own observations about historic market life with era tags, categories, and importance ratings.
+- **Activity**: Complete interactive era-focused or all-era quizzes with instant educational feedback and explanations.
+- **Progress**: View saved activity results, average accuracy, studied market counts, field note counts, and earned learning badges—all persisted locally via `shared_preferences`.
 
-This project is a starting point for a Flutter application.
+## Tech Stack
+- **Flutter** (Material 3, light & dark themes, Android & Web targets)
+- **Offline-first persistence** via `shared_preferences`
+- **State management** via `ChangeNotifier` (`BazarioState`)
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Running Locally
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
