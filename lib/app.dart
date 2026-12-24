@@ -39,7 +39,7 @@ class _BazarioAppState extends State<BazarioApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
-          themeMode: ThemeMode.system,
+          themeMode: ThemeMode.light,
           home: HomeShell(state: _state),
         );
       },
