@@ -1,59 +1,48 @@
 import 'package:material_ui/material_ui.dart';
+import 'core/state/bazario_state.dart';
+import 'core/storage/storage_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/shell/home_shell.dart';
 
 /// Root widget for Bazario — Historic Market Life.
-class BazarioApp extends StatelessWidget {
-  const BazarioApp({super.key});
+class BazarioApp extends StatefulWidget {
+  const BazarioApp({super.key, this.storage});
+
+  final StorageService? storage;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Bazario',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      home: const _LaunchPlaceholder(),
-    );
-  }
+  State<BazarioApp> createState() => _BazarioAppState();
 }
 
-class _LaunchPlaceholder extends StatelessWidget {
-  const _LaunchPlaceholder();
+class _BazarioAppState extends State<BazarioApp> {
+  late final BazarioState _state;
+
+  @override
+  void initState() {
+    super.initState();
+    _state = BazarioState(storage: widget.storage)..initialize();
+  }
+
+  @override
+  void dispose() {
+    _state.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.storefront_rounded,
-                size: 64,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Bazario',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Historic Market Life',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: _state,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Bazario',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
+          home: HomeShell(state: _state),
+        );
+      },
     );
   }
 }
