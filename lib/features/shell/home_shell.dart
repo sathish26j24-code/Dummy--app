@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/state/bazario_state.dart';
 import '../explore/explore_screen.dart';
 import '../explore/market_detail_screen.dart';
+import '../record/field_note_detail_screen.dart';
 import '../record/record_screen.dart';
 
 /// Main 4-tab mobile navigation shell for Bazario.
@@ -33,7 +34,19 @@ class _HomeShellState extends State<HomeShell> {
           );
         },
       ),
-      RecordScreen(state: widget.state),
+      RecordScreen(
+        state: widget.state,
+        onOpenNote: (note) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => FieldNoteDetailScreen(
+                noteId: note.id,
+                state: widget.state,
+              ),
+            ),
+          );
+        },
+      ),
       _TabPlaceholder(
         icon: Icons.quiz_outlined,
         title: 'Market Activities',
