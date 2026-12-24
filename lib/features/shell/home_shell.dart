@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/state/bazario_state.dart';
+import '../explore/explore_screen.dart';
 
 /// Main 4-tab mobile navigation shell for Bazario.
 class HomeShell extends StatefulWidget {
@@ -17,11 +18,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      _TabPlaceholder(
-        icon: Icons.explore_outlined,
-        title: 'Explore Markets',
-        subtitle: '${widget.state.markets.length} historic markets ready',
-      ),
+      ExploreScreen(state: widget.state),
       _TabPlaceholder(
         icon: Icons.edit_note_rounded,
         title: 'Field Journal',
