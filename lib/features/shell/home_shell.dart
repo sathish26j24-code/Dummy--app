@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/state/bazario_state.dart';
+import '../activity/activity_screen.dart';
 import '../explore/explore_screen.dart';
 import '../explore/market_detail_screen.dart';
 import '../record/field_note_detail_screen.dart';
@@ -47,11 +48,7 @@ class _HomeShellState extends State<HomeShell> {
           );
         },
       ),
-      _TabPlaceholder(
-        icon: Icons.quiz_outlined,
-        title: 'Market Activities',
-        subtitle: '${widget.state.questions.length} challenge questions',
-      ),
+      ActivityScreen(state: widget.state),
       _TabPlaceholder(
         icon: Icons.insights_rounded,
         title: 'Saved Progress',
