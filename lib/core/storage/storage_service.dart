@@ -5,7 +5,9 @@ import '../../data/models/field_note.dart';
 
 /// Offline-first local persistence backed by SharedPreferences.
 class StorageService {
-  StorageService({SharedPreferences? prefs}) : _prefs = prefs;
+  StorageService({SharedPreferences? prefs}) {
+    _prefs = prefs;
+  }
 
   static const String _notesKey = 'bazario_field_notes_v1';
   static const String _resultsKey = 'bazario_activity_results_v1';
