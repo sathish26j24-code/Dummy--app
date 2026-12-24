@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/state/bazario_state.dart';
 import '../explore/explore_screen.dart';
 import '../explore/market_detail_screen.dart';
+import '../record/record_screen.dart';
 
 /// Main 4-tab mobile navigation shell for Bazario.
 class HomeShell extends StatefulWidget {
@@ -32,11 +33,7 @@ class _HomeShellState extends State<HomeShell> {
           );
         },
       ),
-      _TabPlaceholder(
-        icon: Icons.edit_note_rounded,
-        title: 'Field Journal',
-        subtitle: '${widget.state.fieldNotes.length} recorded observations',
-      ),
+      RecordScreen(state: widget.state),
       _TabPlaceholder(
         icon: Icons.quiz_outlined,
         title: 'Market Activities',
