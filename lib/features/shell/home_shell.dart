@@ -1,19 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import '../../core/state/bazario_state.dart';
-import '../activity/activity_screen.dart';
-import '../activity/quiz_runner_screen.dart';
-import '../explore/explore_screen.dart';
-import '../explore/market_detail_screen.dart';
-import '../progress/progress_manage_sheet.dart';
-import '../progress/progress_screen.dart';
-import '../record/field_note_detail_screen.dart';
-import '../record/record_screen.dart';
+import '../../core/state/workiva_state.dart';
+import '../followups/follow_up_detail_screen.dart';
+import '../followups/follow_ups_screen.dart';
+import '../organizers/organizer_detail_screen.dart';
+import '../organizers/organizers_screen.dart';
+import '../summary/summary_screen.dart';
 
-/// Main 4-tab mobile navigation shell for Bazario.
+/// Main 3-tab mobile navigation shell for Workiva.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.state});
 
-  final BazarioState state;
+  final WorkivaState state;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -25,51 +22,33 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      ExploreScreen(
+      OrganizersScreen(
         state: widget.state,
-        onOpenMarket: (market) {
+        onOpenOrganizer: (organizer) {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => MarketDetailScreen(
-                market: market,
+              builder: (_) => OrganizerDetailScreen(
+                organizerId: organizer.id,
                 state: widget.state,
               ),
             ),
           );
         },
       ),
-      RecordScreen(
+      FollowUpsScreen(
         state: widget.state,
-        onOpenNote: (note) {
+        onOpenFollowUp: (entry) {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => FieldNoteDetailScreen(
-                noteId: note.id,
+              builder: (_) => FollowUpDetailScreen(
+                followUpId: entry.id,
                 state: widget.state,
               ),
             ),
           );
         },
       ),
-      ActivityScreen(
-        state: widget.state,
-        onStartQuiz: (title, era) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => QuizRunnerScreen(
-                title: title,
-                state: widget.state,
-                era: era,
-              ),
-            ),
-          );
-        },
-      ),
-      ProgressScreen(
-        state: widget.state,
-        onResetRequested: () =>
-            ProgressManageSheet.show(context, state: widget.state),
-      ),
+      SummaryScreen(state: widget.state),
     ];
 
     return Scaffold(
@@ -88,24 +67,19 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
+            icon: Icon(Icons.handyman_outlined),
+            selectedIcon: Icon(Icons.handyman_rounded),
+            label: 'Organizers',
           ),
           NavigationDestination(
-            icon: Icon(Icons.edit_note_outlined),
-            selectedIcon: Icon(Icons.edit_note_rounded),
-            label: 'Record',
+            icon: Icon(Icons.assignment_outlined),
+            selectedIcon: Icon(Icons.assignment_rounded),
+            label: 'Follow-Ups',
           ),
           NavigationDestination(
-            icon: Icon(Icons.quiz_outlined),
-            selectedIcon: Icon(Icons.quiz_rounded),
-            label: 'Activity',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights_rounded),
-            label: 'Progress',
+            icon: Icon(Icons.summarize_outlined),
+            selectedIcon: Icon(Icons.summarize_rounded),
+            label: 'Summary',
           ),
         ],
       ),

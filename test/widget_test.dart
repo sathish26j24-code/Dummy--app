@@ -8,33 +8,36 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('BazarioApp renders 4-tab shell and explores a market',
+  testWidgets('WorkivaApp renders 3-tab shell and updates organizer status',
       (tester) async {
-    await tester.pumpWidget(const BazarioApp());
+    await tester.pumpWidget(const WorkivaApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Record'), findsOneWidget);
-    expect(find.text('Activity'), findsOneWidget);
-    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Organizers'), findsOneWidget);
+    expect(find.text('Follow-Ups'), findsOneWidget);
+    expect(find.text('Summary'), findsOneWidget);
 
-    expect(find.text("Trajan's Market & Roman Forum"), findsOneWidget);
-    await tester.tap(find.text("Trajan's Market & Roman Forum"));
+    expect(find.text('Oakwood Tool Library & Woodshop'), findsOneWidget);
+    await tester.tap(find.text('Oakwood Tool Library & Woodshop'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mark Market as Studied'), findsOneWidget);
-    await tester.tap(find.text('Mark Market as Studied'));
+    expect(find.text('Current Status'), findsOneWidget);
+    await tester.tap(find.text('Needs Follow-Up'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Marked as Studied'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Summary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Status Summary'), findsOneWidget);
   });
 
-  testWidgets('User can record a field note and complete a quiz',
-      (tester) async {
-    await tester.pumpWidget(const BazarioApp());
+  testWidgets('User can log a community follow-up', (tester) async {
+    await tester.pumpWidget(const WorkivaApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Record'));
+    await tester.tap(find.text('Follow-Ups'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.add_rounded));
@@ -42,24 +45,12 @@ void main() {
 
     await tester.enterText(
       find.byType(TextFormField).first,
-      'Agora Stoa Shade',
+      'Deliver folding tables',
     );
-    await tester.enterText(
-      find.byType(TextFormField).last,
-      'Covered colonnades sheltered stalls from sun.',
-    );
-    await tester.ensureVisible(find.text('Save Observation'));
-    await tester.tap(find.text('Save Observation'));
+    await tester.ensureVisible(find.text('Save Follow-Up'));
+    await tester.tap(find.text('Save Follow-Up'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Agora Stoa Shade'), findsOneWidget);
-
-    await tester.tap(find.text('Activity'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Start').at(1));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Question 1 of 3'), findsOneWidget);
+    expect(find.text('Deliver folding tables'), findsOneWidget);
   });
 }

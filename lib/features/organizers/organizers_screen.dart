@@ -1,28 +1,29 @@
 import 'package:material_ui/material_ui.dart';
-import '../../core/state/bazario_state.dart';
-import '../../core/widgets/bazario_logo.dart';
-import '../../data/models/market_era.dart';
-import '../../data/models/market_place.dart';
+import '../../core/state/workiva_state.dart';
+import '../../core/widgets/workiva_logo.dart';
+import '../../data/models/workshop_category.dart';
+import '../../data/models/workshop_organizer.dart';
+import 'organizer_sheet.dart';
 
-/// Organized directory of historic markets, facts, and learning examples.
-class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({
+/// Directory of neighbourhood workshop organizers and their current status.
+class OrganizersScreen extends StatefulWidget {
+  const OrganizersScreen({
     super.key,
     required this.state,
-    this.onOpenMarket,
+    this.onOpenOrganizer,
   });
 
-  final BazarioState state;
-  final ValueChanged<MarketPlace>? onOpenMarket;
+  final WorkivaState state;
+  final ValueChanged<WorkshopOrganizer>? onOpenOrganizer;
 
   @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
+  State<OrganizersScreen> createState() => _OrganizersScreenState();
 }
 
-class _ExploreScreenState extends State<ExploreScreen> {
+class _OrganizersScreenState extends State<OrganizersScreen> {
   final TextEditingController _searchController = TextEditingController();
-  MarketEra? _selectedEra;
-  bool _bookmarkedOnly = false;
+  WorkshopCategory? _selectedCategory;
+  OrganizerStatus? _selectedStatus;
   String _query = '';
 
   @override
@@ -31,27 +32,27 @@ class _ExploreScreenState extends State<ExploreScreen> {
     super.dispose();
   }
 
-  List<MarketPlace> get _filteredMarkets {
+  List<WorkshopOrganizer> get _filtered {
     final q = _query.trim().toLowerCase();
-    return widget.state.markets.where((market) {
-      if (_selectedEra != null && market.era != _selectedEra) return false;
-      if (_bookmarkedOnly && !widget.state.isBookmarked(market.id)) {
+    return widget.state.organizers.where((org) {
+      if (_selectedCategory != null && org.category != _selectedCategory) {
+        return false;
+      }
+      if (_selectedStatus != null && org.status != _selectedStatus) {
         return false;
       }
       if (q.isEmpty) return true;
-      return market.name.toLowerCase().contains(q) ||
-          market.location.toLowerCase().contains(q) ||
-          market.tagline.toLowerCase().contains(q) ||
-          market.goodsAndCurrency.toLowerCase().contains(q);
+      return org.name.toLowerCase().contains(q) ||
+          org.workshopTitle.toLowerCase().contains(q) ||
+          org.neighbourhood.toLowerCase().contains(q) ||
+          org.notes.toLowerCase().contains(q);
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final markets = _filteredMarkets;
-    final studiedCount = widget.state.studiedMarketIds.length;
-    final totalCount = widget.state.markets.length;
+    final organizers = _filtered;
 
     return CustomScrollView(
       slivers: [
@@ -63,26 +64,32 @@ class _ExploreScreenState extends State<ExploreScreen> {
               children: [
                 Row(
                   children: [
-                    const BazarioLogo(size: 38),
+                    const WorkivaLogo(size: 38),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Bazario',
+                            'Workiva',
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           Text(
-                            'Historic Market Life • $studiedCount/$totalCount studied',
+                            'Neighbourhood Workshop Organizers • ${widget.state.organizers.length} records',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          OrganizerSheet.show(context, state: widget.state),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Add'),
                     ),
                   ],
                 ),
@@ -91,7 +98,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   controller: _searchController,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
-                    hintText: 'Search markets, locations, or goods...',
+                    hintText: 'Search organizers, workshops, or neighbourhoods...',
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _query.isNotEmpty
                         ? IconButton(
@@ -112,34 +119,35 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: const Text('All Eras'),
-                          selected: _selectedEra == null && !_bookmarkedOnly,
+                          label: const Text('All'),
+                          selected:
+                              _selectedCategory == null && _selectedStatus == null,
                           onSelected: (_) => setState(() {
-                            _selectedEra = null;
-                            _bookmarkedOnly = false;
+                            _selectedCategory = null;
+                            _selectedStatus = null;
                           }),
                         ),
                       ),
-                      ...MarketEra.values.map(
-                        (era) => Padding(
+                      ...WorkshopCategory.values.map(
+                        (cat) => Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text(era.label),
-                            selected: _selectedEra == era && !_bookmarkedOnly,
+                            label: Text(cat.label),
+                            selected: _selectedCategory == cat,
                             onSelected: (_) => setState(() {
-                              _selectedEra = era;
-                              _bookmarkedOnly = false;
+                              _selectedCategory =
+                                  _selectedCategory == cat ? null : cat;
                             }),
                           ),
                         ),
                       ),
                       FilterChip(
-                        label: const Text('Bookmarked'),
-                        selected: _bookmarkedOnly,
-                        avatar: const Icon(Icons.bookmark_rounded, size: 16),
+                        label: const Text('Needs Follow-Up'),
+                        selected:
+                            _selectedStatus == OrganizerStatus.needsFollowUp,
                         onSelected: (selected) => setState(() {
-                          _bookmarkedOnly = selected;
-                          if (selected) _selectedEra = null;
+                          _selectedStatus =
+                              selected ? OrganizerStatus.needsFollowUp : null;
                         }),
                       ),
                     ],
@@ -149,7 +157,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
           ),
         ),
-        if (markets.isEmpty)
+        if (organizers.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: Center(
@@ -159,13 +167,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.search_off_rounded,
+                      Icons.handyman_outlined,
                       size: 48,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'No historic markets match your filter.',
+                      'No matching workshop organizers.',
                       style: theme.textTheme.titleMedium,
                     ),
                   ],
@@ -177,16 +185,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             sliver: SliverList.separated(
-              itemCount: markets.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemCount: organizers.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
-                final market = markets[index];
-                return _MarketCard(
-                  market: market,
-                  isStudied: widget.state.isStudied(market.id),
-                  isBookmarked: widget.state.isBookmarked(market.id),
-                  onBookmarkTap: () => widget.state.toggleBookmarked(market.id),
-                  onTap: () => widget.onOpenMarket?.call(market),
+                final org = organizers[index];
+                return _OrganizerCard(
+                  organizer: org,
+                  onTap: () => widget.onOpenOrganizer?.call(org),
                 );
               },
             ),
@@ -196,27 +201,47 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 }
 
-class _MarketCard extends StatelessWidget {
-  const _MarketCard({
-    required this.market,
-    required this.isStudied,
-    required this.isBookmarked,
-    required this.onBookmarkTap,
+class _OrganizerCard extends StatelessWidget {
+  const _OrganizerCard({
+    required this.organizer,
     required this.onTap,
   });
 
-  final MarketPlace market;
-  final bool isStudied;
-  final bool isBookmarked;
-  final VoidCallback onBookmarkTap;
+  final WorkshopOrganizer organizer;
   final VoidCallback onTap;
+
+  Color _statusBg(ColorScheme scheme) {
+    switch (organizer.status) {
+      case OrganizerStatus.active:
+        return scheme.primaryContainer;
+      case OrganizerStatus.needsFollowUp:
+        return scheme.errorContainer;
+      case OrganizerStatus.scheduled:
+        return scheme.secondaryContainer;
+      case OrganizerStatus.paused:
+        return scheme.surfaceContainerHighest;
+    }
+  }
+
+  Color _statusFg(ColorScheme scheme) {
+    switch (organizer.status) {
+      case OrganizerStatus.active:
+        return scheme.onPrimaryContainer;
+      case OrganizerStatus.needsFollowUp:
+        return scheme.onErrorContainer;
+      case OrganizerStatus.scheduled:
+        return scheme.onSecondaryContainer;
+      case OrganizerStatus.paused:
+        return scheme.onSurfaceVariant;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -231,51 +256,36 @@ class _MarketCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.secondaryContainer,
+                      color: _statusBg(theme.colorScheme),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      market.era.label,
+                      organizer.status.label,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSecondaryContainer,
+                        color: _statusFg(theme.colorScheme),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    market.activeYears,
+                    organizer.category.label,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const Spacer(),
-                  if (isStudied)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: Icon(
-                        Icons.check_circle_rounded,
-                        size: 20,
-                        color: theme.colorScheme.primary,
-                      ),
+                  if (organizer.isVerified)
+                    Icon(
+                      Icons.verified_rounded,
+                      size: 18,
+                      color: theme.colorScheme.primary,
                     ),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      isBookmarked
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_outline_rounded,
-                      color: isBookmarked
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                    onPressed: onBookmarkTap,
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                market.name,
+                organizer.workshopTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -284,37 +294,45 @@ class _MarketCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.location_on_outlined,
-                    size: 14,
+                    Icons.person_outline_rounded,
+                    size: 15,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    market.location,
+                    organizer.name,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Icon(
-                    Icons.schedule_rounded,
-                    size: 14,
+                    Icons.location_on_outlined,
+                    size: 15,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    '${market.readMinutes} min read',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Expanded(
+                    child: Text(
+                      organizer.neighbourhood,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                market.tagline,
-                style: theme.textTheme.bodyMedium,
-              ),
+              if (organizer.notes.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  organizer.notes,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
             ],
           ),
         ),
